@@ -51,7 +51,7 @@
   },
   "devDependencies": {
     "@electron/rebuild": "^3.4.1",
-    "node-gyp": "^10.0.1",
+    "node-gyp": "^13.2.0",
     "prebuild": "^12.1.0",
     "prebuildify": "^6.0.0",
     "tree-sitter-cli": "^0.26.3"
