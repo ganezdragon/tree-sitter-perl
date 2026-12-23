@@ -10,7 +10,8 @@ typedef struct {
 static void next_char(TSLexer *lexer, bool skip) {
   (void)skip;
   Input *input = (Input *)lexer;
-  lexer->lookahead = *input->next++;
+  lexer->lookahead = (unsigned char)*input->next;
+  if (lexer->lookahead) input->next++;
 }
 
 static void mark(TSLexer *lexer) { (void)lexer; }
@@ -39,6 +40,7 @@ int main(void) {
 
   assert(token(&scanner, HEREDOC_START_IDENTIFIER, "~'A'") == HEREDOC_START_IDENTIFIER);
   assert(token(&scanner, HEREDOC_START_IDENTIFIER, "~ ") == -1);
+  assert(token(&scanner, HEREDOC_START_IDENTIFIER, "~'unclosed") == -1);
   assert(token(&scanner, HEREDOC_START_IDENTIFIER, "B") == HEREDOC_START_IDENTIFIER);
   assert(token(&scanner, IMAGINARY_HEREDOC_START, "\n") == IMAGINARY_HEREDOC_START);
   length = serialize(&scanner, state);
@@ -66,4 +68,10 @@ int main(void) {
   assert(token(&restored, IMAGINARY_HEREDOC_START, name) == IMAGINARY_HEREDOC_START);
   assert(token(&restored, HEREDOC_CONTENT, name) == HEREDOC_END_IDENTIFIER);
   assert(serialize(&restored, state) == 0);
+
+  // Check the multi-byte path independently of the locale's iswalnum rules.
+  const char snapshot[] = {0, 0, 0, 0, 2, 5, 0, 0, '\xC4', 1};
+  deserialize(&restored, snapshot, sizeof(snapshot));
+  assert(token(&restored, HEREDOC_CONTENT, "\nD") == HEREDOC_CONTENT);
+  assert(token(&restored, HEREDOC_CONTENT, "\n\xC4") == HEREDOC_END_IDENTIFIER);
 }
