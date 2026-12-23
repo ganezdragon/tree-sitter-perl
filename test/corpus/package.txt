@@ -15,11 +15,19 @@ Unit package statement with version
 =================================================
 
 package The::Package v1.23;
+package Foo 1;
+package Foo 1 {}
+use Foo 1.2;
+use Foo 1;
 
 ---
 
 (source_file
   (package_statement (package_name (identifier) (identifier)) (version) )
+  (package_statement (package_name (identifier)) (version))
+  (package_statement (package_name (identifier)) (version) (block))
+  (use_no_statement (package_name (identifier)) (version))
+  (use_no_statement (package_name (identifier)) (version))
 )
 
 =================================================

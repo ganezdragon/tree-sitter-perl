@@ -10,13 +10,14 @@ const PRECEDENCE = {
 
 
   // begin of operators
-  AUTO_INCREMENT_DECREMENT: 80,
-  EXPONENTIATION: 79,
-  SYMBOLIC_UNARY: 78,
-  BINDING_OPERATORS: 77,
-  BODMAS_1: 76,
-  BODMAS_2: 75,
-  SHIFT_OPERATORS: 74,
+  AUTO_INCREMENT_DECREMENT: 81,
+  EXPONENTIATION: 80,
+  SYMBOLIC_UNARY: 79,
+  BINDING_OPERATORS: 78,
+  BODMAS_1: 77,
+  BODMAS_2: 76,
+  SHIFT_OPERATORS: 75,
+  NAMED_UNARY: 74,
   RELATIONAL_OPERATORS: 73,
   EQUALITY_OPERATORS: 72,
   ISA_OPERATOR: 71,
@@ -58,6 +59,8 @@ export default grammar({
     [$._class_instance_exp],
 
     [$.package_name],
+    [$._package_name_tail],
+    [$.package_name, $.call_expression_with_bareword],
     [$.hash_ref],
     [$.array],
     [$.hash_ref, $.block],
@@ -127,7 +130,6 @@ export default grammar({
       $.use_no_subs_statement,
       $.use_no_feature_statement,
       $.use_no_version,
-      $.require_statement,
 
       $.use_constant_statement,
 
@@ -233,7 +235,7 @@ export default grammar({
     package_statement: $ => seq(
       'package',
       $.package_name,
-      optional(field('version', $.version)),
+      optional(field('version', choice($.version, alias($.integer, $.version)))),
       choice(
         $.semi_colon,
         field('body', $.block)
@@ -250,7 +252,7 @@ export default grammar({
         field('use', 'use'),
         field('no', 'no'),
       ),
-      field('version', $.version),
+      field('version', choice($.version, alias($.integer, $.version))),
       $.semi_colon,
     ),
     
@@ -308,7 +310,7 @@ export default grammar({
         field('no', 'no'),
       ),
       field('package_name', choice($.package_name, $.module_name)),
-      optional($.version),
+      optional(choice($.version, alias($.integer, $.version))),
       optional(choice($._list, $._string)),
       $.semi_colon,
     ),
@@ -359,12 +361,13 @@ export default grammar({
       $.semi_colon,
     ),
 
-    require_statement: $ => seq(
+    require_statement: $ => prec.right(PRECEDENCE.NAMED_UNARY, seq(
       'require',
-      field('package_name', $.package_name),
-      optional($._if_simple),
-      $.semi_colon,
-    ),
+      optional(choice(
+        field('package_name', prec.dynamic(1, $.package_name)),
+        field('expression', $._expression),
+      )),
+    )),
 
     if_simple_statement: $ => prec.left(seq(
       $._if_simple,
@@ -698,9 +701,8 @@ export default grammar({
 
       $.variable_declaration,
 
-      $.keywords_in_hash_key,
-
       $.goto_expression,
+      $.require_statement,
 
       $._expression_without_l_value,
 
@@ -802,6 +804,11 @@ export default grammar({
     // begin of operators
 
     binary_expression: $ => choice(
+      prec.left(PRECEDENCE.SHIFT_OPERATORS, prec.dynamic(-10, seq(
+        field('variable', $.package_name),
+        field('operator', choice('**', '=~', '!~', '*', '/', '%', 'x', '+', '-', '.', '<<', '>>')),
+        field('variable', $._expression),
+      ))),
       $._exponentiation,
       $._binding_expression,
       $._bodmas_1,
@@ -940,9 +947,9 @@ export default grammar({
 
     _shift_expression: $ => prec.left(PRECEDENCE.SHIFT_OPERATORS, choice(
       seq(
-        field('variable', $._expression_without_bareword),
+        field('variable', $._expression),
         field('operator', '<<'),
-        field('variable', $._expression_without_bareword),
+        field('variable', $._expression),
       ),
       seq(
         field('variable', $._expression),
@@ -1292,6 +1299,7 @@ export default grammar({
       $.string_double_quoted,
       $.string_qq_quoted,
       $._numeric_literals,
+      $.version,
       $.array_ref,
       $.hash_ref,
 
@@ -1335,17 +1343,16 @@ export default grammar({
       $.octal,
     ),
 
-    integer: $ => /-?\d+/,
-    floating_point: $ => /-?\d+\.\d+/,
+    integer: $ => /-?\d+(_\d+)*/,
+    floating_point: $ => /-?\d+(_\d+)*\.\d+(_\d+)*/,
     // copied shamelessly from https://stackoverflow.com/questions/638565/parsing-scientific-notation-sensibly
     scientific_notation: $ => /[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?/,
     hexadecimal: $ => /0[xX][0-9a-fA-F]+/,
     octal: $ => /0[1-7][0-7]*/,
 
     version: $ => choice(
-      /v[\d.]+/,  // v5.24.1
-      /[\d.]+/,   // 5.24.1
-      /[\d._]+/, // 5.024_001 older syntax compatible with perl 5.6
+      /v\d+(\.\d+)+(_\d+)*/,  // v5.24.1
+      /\d+(\.\d+)+(_\d+)*/,   // 5.24.1, 5.024_001
     ),
 
     identifier: $ => /[a-zA-Z0-9_]+/,
@@ -1361,20 +1368,23 @@ export default grammar({
       'redo',
     )),
 
-    package_name: $ => choice(
+    package_name: $ => prec(PRECEDENCE.LOWEST, choice(
       $.identifier,
       seq(
         $.identifier,
-        repeat1(seq(
-          token.immediate('::'),
-          $.identifier,
-        )),
+        $._package_name_tail,
       ),
       // /[A-Z_a-z][0-9A-Z_a-z]*(?:::[0-9A-Z_a-z]+)*/,
       // /\$[0-9A-Z_a-z]*(?:::[0-9A-Z_a-z]+)*/, // TODO fix this
       // /\*[0-9A-Z_a-z]*(?:::[0-9A-Z_a-z]+)*/, // type glob stuff
       // TODO: put in other package name structures
-    ),
+    )),
+
+    _package_name_tail: $ => prec(PRECEDENCE.LOWEST, seq(
+      token.immediate('::'),
+      $.identifier,
+      optional($._package_name_tail),
+    )),
 
     module_name: $ => choice(
       seq('\'', /.*pm/, '\''), 
@@ -1747,11 +1757,12 @@ export default grammar({
     //   )),
     // )),
 
-    keywords_in_hash_key: $ => prec.left(PRECEDENCE.LOWEST, 
+    keywords_in_hash_key: $ => prec.left(PRECEDENCE.TERM,
       choice(
         'sub',
         'state',
         'for',
+        'require',
       ),
     ),
 
@@ -1789,21 +1800,34 @@ export default grammar({
  * using it in the above.
  * @param {*} rule 
  */
+function commaItem($, rule, wrapBrackets) {
+  const base = wrapBrackets ? with_or_without_brackets(rule) : rule;
+  return rule.name === '_expression'
+    ? choice(
+        base,
+        prec.right(PRECEDENCE.COMMA_OPERATORS, seq(
+          repeat1(seq($.keywords_in_hash_key, $.fat_comma)),
+          optional(with_or_without_brackets(rule)),
+        )),
+      )
+    : base;
+}
+
 function commaSeparated($, rule) {
   return prec.left(PRECEDENCE.COMMA_OPERATORS, seq(
     // rule,
     // repeat(seq($._comma_operator, prec(PRECEDENCE.COMMA_OPERATORS, rule))),
     // optional($._comma_operator), // in perl so far you could have this
-    with_or_without_brackets(rule),
-    optional(repeat(prec.left(PRECEDENCE.COMMA_OPERATORS, seq($._comma_operator, prec(PRECEDENCE.COMMA_OPERATORS, with_or_without_brackets(rule)))))),
+    commaItem($, rule, true),
+    optional(repeat(prec.left(PRECEDENCE.COMMA_OPERATORS, seq($._comma_operator, prec(PRECEDENCE.COMMA_OPERATORS, commaItem($, rule, true)))))),
     optional($._comma_operator), // in perl so far you could have this
   ));
 }
 
 function commmaSeparatedWithoutOuterBrackets($, rule) {
   return prec.left(PRECEDENCE.COMMA_OPERATORS, seq(
-    rule,
-    optional(repeat(prec.left(PRECEDENCE.COMMA_OPERATORS, seq($._comma_operator, prec(PRECEDENCE.COMMA_OPERATORS, with_or_without_brackets(rule)))))),
+    commaItem($, rule, false),
+    optional(repeat(prec.left(PRECEDENCE.COMMA_OPERATORS, seq($._comma_operator, prec(PRECEDENCE.COMMA_OPERATORS, commaItem($, rule, true)))))),
     optional($._comma_operator),
   ));
 }

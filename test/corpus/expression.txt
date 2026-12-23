@@ -134,6 +134,476 @@ require Data::Dumper;
 )
 
 =================================================
+require statement modifiers
+=================================================
+
+require Foo;
+require Foo::Bar::Baz;
+require Foo::Bar if $x;
+require Foo::Bar unless $x;
+require Foo::Bar while $x;
+require Foo::Bar until $x;
+require Foo::Bar for @a;
+require Foo::Bar foreach @a;
+
+---
+
+(source_file
+  (require_statement
+    (package_name (identifier)))
+  (require_statement
+    (package_name (identifier) (identifier) (identifier)))
+  (single_line_statement
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (if_simple_statement
+      (arguments (scalar_variable))))
+  (single_line_statement
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (unless_simple_statement
+      (arguments (scalar_variable))))
+  (single_line_statement
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (while_simple_statement
+      (arguments (scalar_variable))))
+  (single_line_statement
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (until_simple_statement
+      (arguments (scalar_variable))))
+  (single_line_statement
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (for_simple_statement
+      (arguments (array_variable))))
+  (single_line_statement
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (for_simple_statement
+      (arguments (array_variable)))))
+
+=================================================
+require operands and precedence
+=================================================
+
+require "x.pl";
+require $file;
+require 5.010;
+require v5.10.0;
+require 5.24.1;
+require 5.024_001;
+require;
+require Foo::Bar or die "no Foo::Bar";
+require Foo::Bar and g();
+require Foo::Bar || die;
+require Foo::Bar . ".pm";
+require Foo::Bar =~ /x/;
+require Foo::Bar->method;
+require $a =~ /x/;
+require $a + 1;
+require $a << 1;
+require $a == $b;
+require $a < $b;
+require $a & $b;
+require 1..2;
+require 1...2;
+require 5.010 + 1;
+require 5.024_001 + $n;
+require v5.10.0 . ".pm";
+require 5.24.1 . ".pm";
+require $a . $b . $c;
+require $a + $b + $c;
+require Foo::Bar . $b . $c;
+require v5.10.0 . $b . $c;
+require Foo::Bar << 1;
+require Foo::Bar >> 1;
+$a << $b + $c;
+require $a << $b + $c;
+require $a << $b . $c;
+require $a >> $b + $c;
+require (1);
+require ($x);
+require (Foo);
+require (Foo::Bar);
+require ($x) . ".pm";
+require ($x) << 1;
+require ($x) * $b + $c;
+require ($x) - $b - $c;
+($x) * $b + $c;
+($x) - $b - $c;
+my $ok = require Foo::Bar;
+
+---
+
+(source_file
+  (require_statement
+    (string_double_quoted))
+  (require_statement
+    (scalar_variable))
+  (require_statement
+    (floating_point))
+  (require_statement
+    (version))
+  (require_statement
+    (version))
+  (require_statement
+    (floating_point))
+  (require_statement)
+  (binary_expression
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (call_expression_with_spaced_args
+      (call_expression_with_bareword (identifier))
+      (arguments (string_double_quoted))))
+  (unary_expression
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (call_expression_with_args_with_brackets
+      (call_expression_with_bareword (identifier))
+      (array)))
+  (binary_expression
+    (require_statement
+      (package_name (identifier) (identifier)))
+    (call_expression_with_bareword (identifier)))
+  (require_statement
+    (binary_expression
+      (call_expression_with_bareword
+        (package_name (identifier))
+        (identifier))
+      (string_double_quoted)))
+  (require_statement
+    (binary_expression
+      (call_expression_with_bareword
+        (package_name (identifier))
+        (identifier))
+      (pattern_matcher (regex_pattern_content))))
+  (require_statement
+    (method_invocation
+      (package_name (identifier) (identifier))
+      (arrow_operator)
+      (identifier)))
+  (require_statement
+    (binary_expression
+      (scalar_variable)
+      (pattern_matcher (regex_pattern_content))))
+  (require_statement
+    (binary_expression
+      (scalar_variable)
+      (integer)))
+  (require_statement
+    (binary_expression
+      (scalar_variable)
+      (integer)))
+  (binary_expression
+    (require_statement
+      (scalar_variable))
+    (scalar_variable))
+  (binary_expression
+    (require_statement
+      (scalar_variable))
+    (scalar_variable))
+  (binary_expression
+    (require_statement
+      (scalar_variable))
+    (scalar_variable))
+  (binary_expression
+    (require_statement
+      (integer))
+    (integer))
+  (binary_expression
+    (require_statement
+      (integer))
+    (integer))
+  (require_statement
+    (binary_expression
+      (floating_point)
+      (integer)))
+  (require_statement
+    (binary_expression
+      (floating_point)
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (version)
+      (string_double_quoted)))
+  (require_statement
+    (binary_expression
+      (version)
+      (string_double_quoted)))
+  (require_statement
+    (binary_expression
+      (binary_expression
+        (scalar_variable)
+        (scalar_variable))
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (binary_expression
+        (scalar_variable)
+        (scalar_variable))
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (binary_expression
+        (call_expression_with_bareword
+          (package_name (identifier))
+          (identifier))
+        (scalar_variable))
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (binary_expression
+        (version)
+        (scalar_variable))
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (call_expression_with_bareword
+        (package_name (identifier))
+        (identifier))
+      (integer)))
+  (require_statement
+    (binary_expression
+      (call_expression_with_bareword
+        (package_name (identifier))
+        (identifier))
+      (integer)))
+  (binary_expression
+    (scalar_variable)
+    (binary_expression
+      (scalar_variable)
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (scalar_variable)
+      (binary_expression
+        (scalar_variable)
+        (scalar_variable))))
+  (require_statement
+    (binary_expression
+      (scalar_variable)
+      (binary_expression
+        (scalar_variable)
+        (scalar_variable))))
+  (require_statement
+    (binary_expression
+      (scalar_variable)
+      (binary_expression
+        (scalar_variable)
+        (scalar_variable))))
+  (require_statement
+    (array
+      (integer)))
+  (require_statement
+    (array
+      (scalar_variable)))
+  (require_statement
+    (array
+      (call_expression_with_bareword
+        (identifier))))
+  (require_statement
+    (array
+      (call_expression_with_bareword
+        (package_name (identifier))
+        (identifier))))
+  (require_statement
+    (binary_expression
+      (array
+        (scalar_variable))
+      (string_double_quoted)))
+  (require_statement
+    (binary_expression
+      (array
+        (scalar_variable))
+      (integer)))
+  (require_statement
+    (binary_expression
+      (binary_expression
+        (array
+          (scalar_variable))
+        (scalar_variable))
+      (scalar_variable)))
+  (require_statement
+    (binary_expression
+      (binary_expression
+        (array
+          (scalar_variable))
+        (scalar_variable))
+      (scalar_variable)))
+  (binary_expression
+    (binary_expression
+      (array
+        (scalar_variable))
+      (scalar_variable))
+    (scalar_variable))
+  (binary_expression
+    (binary_expression
+      (array
+        (scalar_variable))
+      (scalar_variable))
+    (scalar_variable))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (scalar_variable))
+    (require_statement
+      (package_name (identifier) (identifier)))))
+
+=================================================
+require in hash keys
+=================================================
+
+$h{require};
+$ref->{require};
+my $r = { require => 1 };
+my %h = (require => 1, x => 2, require => 3);
+my @a = (require => require => 1);
+my @b = (require =>);
+(sub => for => 1);
+(sub =>);
+
+---
+
+(source_file
+  (hash_access_variable_simple
+    (scalar_variable)
+    (keywords_in_hash_key))
+  (hash_access_variable
+    (scalar_variable)
+    (arrow_operator)
+    (keywords_in_hash_key))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (scalar_variable))
+    (hash_ref
+      (keywords_in_hash_key)
+      (fat_comma)
+      (integer)))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (hash_variable))
+    (array
+      (keywords_in_hash_key)
+      (fat_comma)
+      (integer)
+      (normal_comma)
+      (call_expression_with_bareword (identifier))
+      (fat_comma)
+      (integer)
+      (normal_comma)
+      (keywords_in_hash_key)
+      (fat_comma)
+      (integer)))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (array_variable))
+    (array
+      (keywords_in_hash_key)
+      (fat_comma)
+      (keywords_in_hash_key)
+      (fat_comma)
+      (integer)))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (array_variable))
+    (array
+      (keywords_in_hash_key)
+      (fat_comma)))
+  (array
+    (keywords_in_hash_key)
+    (fat_comma)
+    (keywords_in_hash_key)
+    (fat_comma)
+    (integer))
+  (array
+    (keywords_in_hash_key)
+    (fat_comma)))
+
+=================================================
+v-prefixed identifiers and call boundaries
+=================================================
+
+foo ($x) + $y;
+foo -$x;
+foo +$x;
+my $x = v5();
+my $y = v5::foo();
+require v5::foo;
+require v5.10.0 if $x;
+$h{v2} = 1;
+v1::Users->new;
+f(v1 => 1);
+my @z = (1) x 3;
+
+---
+
+(source_file
+  (binary_expression
+    (call_expression_with_args_with_brackets
+      (call_expression_with_bareword (identifier))
+      (array (scalar_variable)))
+    (scalar_variable))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments
+      (unary_expression (scalar_variable))))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments
+      (unary_expression (scalar_variable))))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (scalar_variable))
+    (call_expression_with_args_with_brackets
+      (call_expression_with_bareword (identifier))
+      (array)))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (scalar_variable))
+    (call_expression_with_args_with_brackets
+      (call_expression_with_bareword
+        (package_name (identifier))
+        (identifier))
+      (array)))
+  (require_statement
+    (package_name (identifier) (identifier)))
+  (single_line_statement
+    (require_statement
+      (version))
+    (if_simple_statement
+      (arguments (scalar_variable))))
+  (binary_expression
+    (hash_access_variable_simple
+      (scalar_variable)
+      (identifier))
+    (integer))
+  (method_invocation
+    (package_name (identifier) (identifier))
+    (arrow_operator)
+    (identifier))
+  (call_expression_with_args_with_brackets
+    (call_expression_with_bareword (identifier))
+    (array
+      (call_expression_with_bareword (identifier))
+      (fat_comma)
+      (integer)))
+  (binary_expression
+    (variable_declaration
+      (scope)
+      (array_variable))
+    (binary_expression
+      (array (integer))
+      (integer))))
+
+=================================================
 single line comment
 =================================================
 
