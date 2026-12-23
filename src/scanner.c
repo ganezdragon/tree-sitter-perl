@@ -445,19 +445,24 @@ static bool handle_escape_sequence(TSLexer *lexer, enum TokenType surrounding_to
 }
 
 static bool scan_nested_delimiters(Scanner *scanner, TSLexer *lexer, enum TokenType token_type) {
+  // callers have already consumed the opening delimiter
+  size_t depth = 1;
   while (lexer->lookahead) {
     if (lexer->lookahead == get_end_delimiter(scanner)) {
-      lexer->result_symbol = token_type;
       advance(lexer);
-      lexer->mark_end(lexer);
-      return true;
+      if (--depth == 0) {
+        lexer->result_symbol = token_type;
+        lexer->mark_end(lexer);
+        return true;
+      }
     } else if (lexer->lookahead == scanner->start_delimiter_char) {
-      lexer->result_symbol = token_type;
       advance(lexer);
-      scan_nested_delimiters(scanner, lexer, token_type);
+      depth++;
     } else if (lexer->lookahead == '\\') {
       advance(lexer);
-      advance(lexer);
+      if (!lexer->eof(lexer)) {
+        advance(lexer);
+      }
     } else {
       advance(lexer);
     }
