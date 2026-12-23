@@ -723,7 +723,12 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
       return exit_if_heredoc_end_delimiter(scanner, lexer);
     }
     lexer->result_symbol = HEREDOC_CONTENT;
-    advance(lexer);
+    // Every external token carries a snapshot of all pending names. Keep
+    // ordinary body text together until the next possible token boundary.
+    do {
+      advance(lexer);
+    } while (lexer->lookahead && lexer->lookahead != '\n' &&
+             (!(flags & INTERPOLATE) || (lexer->lookahead != '$' && lexer->lookahead != '\\')));
     return true;
   }
 

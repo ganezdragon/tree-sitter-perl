@@ -45,10 +45,18 @@ int main(void) {
   assert(token(&scanner, IMAGINARY_HEREDOC_START, "\n") == IMAGINARY_HEREDOC_START);
   length = serialize(&scanner, state);
   deserialize(&restored, state, length);
+  char replay[sizeof(state)];
+  assert(serialize(&restored, replay) == length);
+  assert(memcmp(replay, state, length) == 0);
   assert(token(&restored, HEREDOC_CONTENT, "$x") == HEREDOC_CONTENT);
   assert(token(&restored, HEREDOC_CONTENT, "\n A") == HEREDOC_END_IDENTIFIER);
   assert(token(&restored, IMAGINARY_HEREDOC_START, "\n") == IMAGINARY_HEREDOC_START);
   assert(token(&restored, HEREDOC_CONTENT, "$x") == -1);
+  Input line = {.lexer = {.advance = next_char, .mark_end = mark}, .next = "some text $x"};
+  next_char(&line.lexer, false);
+  const bool content[] = {[HEREDOC_CONTENT] = true, [AUTOMATIC_SEMICOLON] = false};
+  assert(scan(&restored, &line.lexer, content));
+  assert(line.lexer.lookahead == '$');
   assert(token(&restored, HEREDOC_CONTENT, "\n B") == HEREDOC_CONTENT);
   assert(token(&restored, HEREDOC_CONTENT, "\nB") == HEREDOC_END_IDENTIFIER);
 

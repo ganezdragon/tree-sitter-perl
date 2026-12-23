@@ -79,6 +79,23 @@ C
   (integer))
 
 =================================================
+literal dollar and backslash before the name do not end a quoted here-doc
+=================================================
+
+<<'A';
+cost $A here
+x \A y
+A
+1;
+
+---
+
+(source_file
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (integer))
+
+=================================================
 simple here-doc
 =================================================
 
