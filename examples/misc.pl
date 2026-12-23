@@ -119,3 +119,8 @@ $somehash{"value" . $value} .= "";
 $SomePackage::SubPackage{value};
 
 require SomePackage::ThisPackage if $params->{CHECKTHIS};
+require SomePackage::ThisPackage unless $params->{CHECKTHIS};
+require SomePackage::ThisPackage or die "missing package";
+require "some_file.pl";
+require $some_file;
+require v5.10.0;

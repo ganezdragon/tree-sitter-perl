@@ -46,10 +46,6 @@
           },
           {
             "type": "SYMBOL",
-            "name": "require_statement"
-          },
-          {
-            "type": "SYMBOL",
             "name": "use_constant_statement"
           },
           {
@@ -522,8 +518,22 @@
               "type": "FIELD",
               "name": "version",
               "content": {
-                "type": "SYMBOL",
-                "name": "version"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "version"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "integer"
+                    },
+                    "named": true,
+                    "value": "version"
+                  }
+                ]
               }
             },
             {
@@ -603,8 +613,22 @@
           "type": "FIELD",
           "name": "version",
           "content": {
-            "type": "SYMBOL",
-            "name": "version"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "version"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "integer"
+                },
+                "named": true,
+                "value": "version"
+              }
+            ]
           }
         },
         {
@@ -769,26 +793,94 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_expression"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_expression"
+                      },
+                      {
+                        "type": "PREC_LEFT",
+                        "value": 100,
+                        "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "("
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_expression"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": ")"
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   },
                   {
-                    "type": "PREC_LEFT",
-                    "value": 100,
+                    "type": "PREC_RIGHT",
+                    "value": 63,
                     "content": {
                       "type": "SEQ",
                       "members": [
                         {
-                          "type": "STRING",
-                          "value": "("
+                          "type": "REPEAT1",
+                          "content": {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "keywords_in_hash_key"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "fat_comma"
+                              }
+                            ]
+                          }
                         },
                         {
-                          "type": "SYMBOL",
-                          "name": "_expression"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": ")"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_expression"
+                                },
+                                {
+                                  "type": "PREC_LEFT",
+                                  "value": 100,
+                                  "content": {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "("
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_expression"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": ")"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -817,26 +909,94 @@
                               "type": "CHOICE",
                               "members": [
                                 {
-                                  "type": "SYMBOL",
-                                  "name": "_expression"
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_expression"
+                                    },
+                                    {
+                                      "type": "PREC_LEFT",
+                                      "value": 100,
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": "("
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_expression"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": ")"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
                                 },
                                 {
-                                  "type": "PREC_LEFT",
-                                  "value": 100,
+                                  "type": "PREC_RIGHT",
+                                  "value": 63,
                                   "content": {
                                     "type": "SEQ",
                                     "members": [
                                       {
-                                        "type": "STRING",
-                                        "value": "("
+                                        "type": "REPEAT1",
+                                        "content": {
+                                          "type": "SEQ",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "keywords_in_hash_key"
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "fat_comma"
+                                            }
+                                          ]
+                                        }
                                       },
                                       {
-                                        "type": "SYMBOL",
-                                        "name": "_expression"
-                                      },
-                                      {
-                                        "type": "STRING",
-                                        "value": ")"
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_expression"
+                                              },
+                                              {
+                                                "type": "PREC_LEFT",
+                                                "value": 100,
+                                                "content": {
+                                                  "type": "SEQ",
+                                                  "members": [
+                                                    {
+                                                      "type": "STRING",
+                                                      "value": "("
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_expression"
+                                                    },
+                                                    {
+                                                      "type": "STRING",
+                                                      "value": ")"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "BLANK"
+                                          }
+                                        ]
                                       }
                                     ]
                                   }
@@ -919,8 +1079,22 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "version"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "version"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "integer"
+                  },
+                  "named": true,
+                  "value": "version"
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -1161,37 +1335,50 @@
       ]
     },
     "require_statement": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "require"
-        },
-        {
-          "type": "FIELD",
-          "name": "package_name",
-          "content": {
-            "type": "SYMBOL",
-            "name": "package_name"
+      "type": "PREC_RIGHT",
+      "value": 74,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "require"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "package_name",
+                    "content": {
+                      "type": "PREC_DYNAMIC",
+                      "value": 1,
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "package_name"
+                      }
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "expression",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_expression"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_if_simple"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "semi_colon"
-        }
-      ]
+        ]
+      }
     },
     "if_simple_statement": {
       "type": "PREC_LEFT",
@@ -2603,26 +2790,94 @@
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "SYMBOL",
-                          "name": "_expression"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_expression"
+                            },
+                            {
+                              "type": "PREC_LEFT",
+                              "value": 100,
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "("
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_expression"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": ")"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
                         },
                         {
-                          "type": "PREC_LEFT",
-                          "value": 100,
+                          "type": "PREC_RIGHT",
+                          "value": 63,
                           "content": {
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "("
+                                "type": "REPEAT1",
+                                "content": {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "keywords_in_hash_key"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "fat_comma"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "SYMBOL",
-                                "name": "_expression"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": ")"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_expression"
+                                      },
+                                      {
+                                        "type": "PREC_LEFT",
+                                        "value": 100,
+                                        "content": {
+                                          "type": "SEQ",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "("
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_expression"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": ")"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "BLANK"
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -2651,26 +2906,94 @@
                                     "type": "CHOICE",
                                     "members": [
                                       {
-                                        "type": "SYMBOL",
-                                        "name": "_expression"
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_expression"
+                                          },
+                                          {
+                                            "type": "PREC_LEFT",
+                                            "value": 100,
+                                            "content": {
+                                              "type": "SEQ",
+                                              "members": [
+                                                {
+                                                  "type": "STRING",
+                                                  "value": "("
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "_expression"
+                                                },
+                                                {
+                                                  "type": "STRING",
+                                                  "value": ")"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
-                                        "type": "PREC_LEFT",
-                                        "value": 100,
+                                        "type": "PREC_RIGHT",
+                                        "value": 63,
                                         "content": {
                                           "type": "SEQ",
                                           "members": [
                                             {
-                                              "type": "STRING",
-                                              "value": "("
+                                              "type": "REPEAT1",
+                                              "content": {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "keywords_in_hash_key"
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "fat_comma"
+                                                  }
+                                                ]
+                                              }
                                             },
                                             {
-                                              "type": "SYMBOL",
-                                              "name": "_expression"
-                                            },
-                                            {
-                                              "type": "STRING",
-                                              "value": ")"
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_expression"
+                                                    },
+                                                    {
+                                                      "type": "PREC_LEFT",
+                                                      "value": 100,
+                                                      "content": {
+                                                        "type": "SEQ",
+                                                        "members": [
+                                                          {
+                                                            "type": "STRING",
+                                                            "value": "("
+                                                          },
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_expression"
+                                                          },
+                                                          {
+                                                            "type": "STRING",
+                                                            "value": ")"
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "BLANK"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -2843,11 +3166,11 @@
           },
           {
             "type": "SYMBOL",
-            "name": "keywords_in_hash_key"
+            "name": "goto_expression"
           },
           {
             "type": "SYMBOL",
-            "name": "goto_expression"
+            "name": "require_statement"
           },
           {
             "type": "SYMBOL",
@@ -3077,6 +3400,92 @@
       "type": "CHOICE",
       "members": [
         {
+          "type": "PREC_LEFT",
+          "value": 75,
+          "content": {
+            "type": "PREC_DYNAMIC",
+            "value": -10,
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "variable",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "package_name"
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "operator",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "**"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "=~"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "!~"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "*"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "/"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "%"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "x"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "+"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "-"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "."
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "<<"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ">>"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "variable",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "_exponentiation"
         },
@@ -3214,7 +3623,7 @@
     },
     "_auto_increment_decrement": {
       "type": "PREC",
-      "value": 80,
+      "value": 81,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3283,7 +3692,7 @@
     },
     "_exponentiation": {
       "type": "PREC_RIGHT",
-      "value": 79,
+      "value": 80,
       "content": {
         "type": "SEQ",
         "members": [
@@ -3316,7 +3725,7 @@
     },
     "_symbolic_unary": {
       "type": "PREC_RIGHT",
-      "value": 78,
+      "value": 79,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3413,7 +3822,7 @@
     },
     "_binding_expression": {
       "type": "PREC_LEFT",
-      "value": 77,
+      "value": 78,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3480,7 +3889,7 @@
     },
     "_bodmas_1": {
       "type": "PREC_LEFT",
-      "value": 76,
+      "value": 77,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3628,7 +4037,7 @@
     },
     "_bodmas_2": {
       "type": "PREC_LEFT",
-      "value": 75,
+      "value": 76,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3724,7 +4133,7 @@
     },
     "_shift_expression": {
       "type": "PREC_LEFT",
-      "value": 74,
+      "value": 75,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -3736,7 +4145,7 @@
                 "name": "variable",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_expression_without_bareword"
+                  "name": "_expression"
                 }
               },
               {
@@ -3752,7 +4161,7 @@
                 "name": "variable",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_expression_without_bareword"
+                  "name": "_expression"
                 }
               }
             ]
@@ -5683,28 +6092,38 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_expression"
-            },
-            {
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "REPEAT",
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                },
+                {
+                  "type": "PREC_RIGHT",
+                  "value": 63,
                   "content": {
-                    "type": "PREC_LEFT",
-                    "value": 63,
-                    "content": {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_comma_operator"
-                        },
-                        {
-                          "type": "PREC",
-                          "value": 63,
-                          "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "REPEAT1",
+                        "content": {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "keywords_in_hash_key"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "fat_comma"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
                             "type": "CHOICE",
                             "members": [
                               {
@@ -5728,6 +6147,132 @@
                                     {
                                       "type": "STRING",
                                       "value": ")"
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "PREC_LEFT",
+                    "value": 63,
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_comma_operator"
+                        },
+                        {
+                          "type": "PREC",
+                          "value": 63,
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_expression"
+                                  },
+                                  {
+                                    "type": "PREC_LEFT",
+                                    "value": 100,
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "("
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_expression"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": ")"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "PREC_RIGHT",
+                                "value": 63,
+                                "content": {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "REPEAT1",
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "keywords_in_hash_key"
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "fat_comma"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_expression"
+                                            },
+                                            {
+                                              "type": "PREC_LEFT",
+                                              "value": 100,
+                                              "content": {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": "("
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_expression"
+                                                  },
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": ")"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -5899,6 +6444,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "version"
+        },
+        {
+          "type": "SYMBOL",
           "name": "array_ref"
         },
         {
@@ -6010,11 +6559,11 @@
     },
     "integer": {
       "type": "PATTERN",
-      "value": "-?\\d+"
+      "value": "-?\\d+(_\\d+)*"
     },
     "floating_point": {
       "type": "PATTERN",
-      "value": "-?\\d+\\.\\d+"
+      "value": "-?\\d+(_\\d+)*\\.\\d+(_\\d+)*"
     },
     "scientific_notation": {
       "type": "PATTERN",
@@ -6033,15 +6582,11 @@
       "members": [
         {
           "type": "PATTERN",
-          "value": "v[\\d.]+"
+          "value": "v\\d+(\\.\\d+)+(_\\d+)*"
         },
         {
           "type": "PATTERN",
-          "value": "[\\d.]+"
-        },
-        {
-          "type": "PATTERN",
-          "value": "[\\d._]+"
+          "value": "\\d+(\\.\\d+)+(_\\d+)*"
         }
       ]
     },
@@ -6075,41 +6620,62 @@
       }
     },
     "package_name": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "identifier"
-            },
-            {
-              "type": "REPEAT1",
-              "content": {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "IMMEDIATE_TOKEN",
-                    "content": {
-                      "type": "STRING",
-                      "value": "::"
-                    }
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "identifier"
-                  }
-                ]
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_package_name_tail"
               }
+            ]
+          }
+        ]
+      }
+    },
+    "_package_name_tail": {
+      "type": "PREC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "STRING",
+              "value": "::"
             }
-          ]
-        }
-      ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "identifier"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_package_name_tail"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
     },
     "module_name": {
       "type": "CHOICE",
@@ -7347,26 +7913,94 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_expression"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_expression"
+                          },
+                          {
+                            "type": "PREC_LEFT",
+                            "value": 100,
+                            "content": {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "STRING",
+                                  "value": "("
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_expression"
+                                },
+                                {
+                                  "type": "STRING",
+                                  "value": ")"
+                                }
+                              ]
+                            }
+                          }
+                        ]
                       },
                       {
-                        "type": "PREC_LEFT",
-                        "value": 100,
+                        "type": "PREC_RIGHT",
+                        "value": 63,
                         "content": {
                           "type": "SEQ",
                           "members": [
                             {
-                              "type": "STRING",
-                              "value": "("
+                              "type": "REPEAT1",
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "keywords_in_hash_key"
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "fat_comma"
+                                  }
+                                ]
+                              }
                             },
                             {
-                              "type": "SYMBOL",
-                              "name": "_expression"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": ")"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_expression"
+                                    },
+                                    {
+                                      "type": "PREC_LEFT",
+                                      "value": 100,
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "STRING",
+                                            "value": "("
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_expression"
+                                          },
+                                          {
+                                            "type": "STRING",
+                                            "value": ")"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "BLANK"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -7395,26 +8029,94 @@
                                   "type": "CHOICE",
                                   "members": [
                                     {
-                                      "type": "SYMBOL",
-                                      "name": "_expression"
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_expression"
+                                        },
+                                        {
+                                          "type": "PREC_LEFT",
+                                          "value": 100,
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "STRING",
+                                                "value": "("
+                                              },
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_expression"
+                                              },
+                                              {
+                                                "type": "STRING",
+                                                "value": ")"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "PREC_LEFT",
-                                      "value": 100,
+                                      "type": "PREC_RIGHT",
+                                      "value": 63,
                                       "content": {
                                         "type": "SEQ",
                                         "members": [
                                           {
-                                            "type": "STRING",
-                                            "value": "("
+                                            "type": "REPEAT1",
+                                            "content": {
+                                              "type": "SEQ",
+                                              "members": [
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "keywords_in_hash_key"
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "fat_comma"
+                                                }
+                                              ]
+                                            }
                                           },
                                           {
-                                            "type": "SYMBOL",
-                                            "name": "_expression"
-                                          },
-                                          {
-                                            "type": "STRING",
-                                            "value": ")"
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_expression"
+                                                  },
+                                                  {
+                                                    "type": "PREC_LEFT",
+                                                    "value": 100,
+                                                    "content": {
+                                                      "type": "SEQ",
+                                                      "members": [
+                                                        {
+                                                          "type": "STRING",
+                                                          "value": "("
+                                                        },
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "_expression"
+                                                        },
+                                                        {
+                                                          "type": "STRING",
+                                                          "value": ")"
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "type": "BLANK"
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
@@ -7505,26 +8207,94 @@
                             "type": "CHOICE",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "_expression"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_expression"
+                                  },
+                                  {
+                                    "type": "PREC_LEFT",
+                                    "value": 100,
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "("
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_expression"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": ")"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
                               },
                               {
-                                "type": "PREC_LEFT",
-                                "value": 100,
+                                "type": "PREC_RIGHT",
+                                "value": 63,
                                 "content": {
                                   "type": "SEQ",
                                   "members": [
                                     {
-                                      "type": "STRING",
-                                      "value": "("
+                                      "type": "REPEAT1",
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "keywords_in_hash_key"
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "fat_comma"
+                                          }
+                                        ]
+                                      }
                                     },
                                     {
-                                      "type": "SYMBOL",
-                                      "name": "_expression"
-                                    },
-                                    {
-                                      "type": "STRING",
-                                      "value": ")"
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_expression"
+                                            },
+                                            {
+                                              "type": "PREC_LEFT",
+                                              "value": 100,
+                                              "content": {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": "("
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_expression"
+                                                  },
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": ")"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -7553,26 +8323,94 @@
                                           "type": "CHOICE",
                                           "members": [
                                             {
-                                              "type": "SYMBOL",
-                                              "name": "_expression"
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "_expression"
+                                                },
+                                                {
+                                                  "type": "PREC_LEFT",
+                                                  "value": 100,
+                                                  "content": {
+                                                    "type": "SEQ",
+                                                    "members": [
+                                                      {
+                                                        "type": "STRING",
+                                                        "value": "("
+                                                      },
+                                                      {
+                                                        "type": "SYMBOL",
+                                                        "name": "_expression"
+                                                      },
+                                                      {
+                                                        "type": "STRING",
+                                                        "value": ")"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "PREC_LEFT",
-                                              "value": 100,
+                                              "type": "PREC_RIGHT",
+                                              "value": 63,
                                               "content": {
                                                 "type": "SEQ",
                                                 "members": [
                                                   {
-                                                    "type": "STRING",
-                                                    "value": "("
+                                                    "type": "REPEAT1",
+                                                    "content": {
+                                                      "type": "SEQ",
+                                                      "members": [
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "keywords_in_hash_key"
+                                                        },
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "fat_comma"
+                                                        }
+                                                      ]
+                                                    }
                                                   },
                                                   {
-                                                    "type": "SYMBOL",
-                                                    "name": "_expression"
-                                                  },
-                                                  {
-                                                    "type": "STRING",
-                                                    "value": ")"
+                                                    "type": "CHOICE",
+                                                    "members": [
+                                                      {
+                                                        "type": "CHOICE",
+                                                        "members": [
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_expression"
+                                                          },
+                                                          {
+                                                            "type": "PREC_LEFT",
+                                                            "value": 100,
+                                                            "content": {
+                                                              "type": "SEQ",
+                                                              "members": [
+                                                                {
+                                                                  "type": "STRING",
+                                                                  "value": "("
+                                                                },
+                                                                {
+                                                                  "type": "SYMBOL",
+                                                                  "name": "_expression"
+                                                                },
+                                                                {
+                                                                  "type": "STRING",
+                                                                  "value": ")"
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "type": "BLANK"
+                                                      }
+                                                    ]
                                                   }
                                                 ]
                                               }
@@ -7918,26 +8756,94 @@
                             "type": "CHOICE",
                             "members": [
                               {
-                                "type": "SYMBOL",
-                                "name": "_expression"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_expression"
+                                  },
+                                  {
+                                    "type": "PREC_LEFT",
+                                    "value": 100,
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "STRING",
+                                          "value": "("
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_expression"
+                                        },
+                                        {
+                                          "type": "STRING",
+                                          "value": ")"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
                               },
                               {
-                                "type": "PREC_LEFT",
-                                "value": 100,
+                                "type": "PREC_RIGHT",
+                                "value": 63,
                                 "content": {
                                   "type": "SEQ",
                                   "members": [
                                     {
-                                      "type": "STRING",
-                                      "value": "("
+                                      "type": "REPEAT1",
+                                      "content": {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "keywords_in_hash_key"
+                                          },
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "fat_comma"
+                                          }
+                                        ]
+                                      }
                                     },
                                     {
-                                      "type": "SYMBOL",
-                                      "name": "_expression"
-                                    },
-                                    {
-                                      "type": "STRING",
-                                      "value": ")"
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_expression"
+                                            },
+                                            {
+                                              "type": "PREC_LEFT",
+                                              "value": 100,
+                                              "content": {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": "("
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_expression"
+                                                  },
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": ")"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "BLANK"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -7966,26 +8872,94 @@
                                           "type": "CHOICE",
                                           "members": [
                                             {
-                                              "type": "SYMBOL",
-                                              "name": "_expression"
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "_expression"
+                                                },
+                                                {
+                                                  "type": "PREC_LEFT",
+                                                  "value": 100,
+                                                  "content": {
+                                                    "type": "SEQ",
+                                                    "members": [
+                                                      {
+                                                        "type": "STRING",
+                                                        "value": "("
+                                                      },
+                                                      {
+                                                        "type": "SYMBOL",
+                                                        "name": "_expression"
+                                                      },
+                                                      {
+                                                        "type": "STRING",
+                                                        "value": ")"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
                                             },
                                             {
-                                              "type": "PREC_LEFT",
-                                              "value": 100,
+                                              "type": "PREC_RIGHT",
+                                              "value": 63,
                                               "content": {
                                                 "type": "SEQ",
                                                 "members": [
                                                   {
-                                                    "type": "STRING",
-                                                    "value": "("
+                                                    "type": "REPEAT1",
+                                                    "content": {
+                                                      "type": "SEQ",
+                                                      "members": [
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "keywords_in_hash_key"
+                                                        },
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "fat_comma"
+                                                        }
+                                                      ]
+                                                    }
                                                   },
                                                   {
-                                                    "type": "SYMBOL",
-                                                    "name": "_expression"
-                                                  },
-                                                  {
-                                                    "type": "STRING",
-                                                    "value": ")"
+                                                    "type": "CHOICE",
+                                                    "members": [
+                                                      {
+                                                        "type": "CHOICE",
+                                                        "members": [
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_expression"
+                                                          },
+                                                          {
+                                                            "type": "PREC_LEFT",
+                                                            "value": 100,
+                                                            "content": {
+                                                              "type": "SEQ",
+                                                              "members": [
+                                                                {
+                                                                  "type": "STRING",
+                                                                  "value": "("
+                                                                },
+                                                                {
+                                                                  "type": "SYMBOL",
+                                                                  "name": "_expression"
+                                                                },
+                                                                {
+                                                                  "type": "STRING",
+                                                                  "value": ")"
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "type": "BLANK"
+                                                      }
+                                                    ]
                                                   }
                                                 ]
                                               }
@@ -8107,28 +9081,38 @@
                     "type": "SEQ",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_expression"
-                      },
-                      {
                         "type": "CHOICE",
                         "members": [
                           {
-                            "type": "REPEAT",
+                            "type": "SYMBOL",
+                            "name": "_expression"
+                          },
+                          {
+                            "type": "PREC_RIGHT",
+                            "value": 63,
                             "content": {
-                              "type": "PREC_LEFT",
-                              "value": 63,
-                              "content": {
-                                "type": "SEQ",
-                                "members": [
-                                  {
-                                    "type": "SYMBOL",
-                                    "name": "_comma_operator"
-                                  },
-                                  {
-                                    "type": "PREC",
-                                    "value": 63,
-                                    "content": {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "REPEAT1",
+                                  "content": {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "keywords_in_hash_key"
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "fat_comma"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
                                       "type": "CHOICE",
                                       "members": [
                                         {
@@ -8152,6 +9136,132 @@
                                               {
                                                 "type": "STRING",
                                                 "value": ")"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "BLANK"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "REPEAT",
+                            "content": {
+                              "type": "PREC_LEFT",
+                              "value": 63,
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_comma_operator"
+                                  },
+                                  {
+                                    "type": "PREC",
+                                    "value": 63,
+                                    "content": {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "CHOICE",
+                                          "members": [
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_expression"
+                                            },
+                                            {
+                                              "type": "PREC_LEFT",
+                                              "value": 100,
+                                              "content": {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": "("
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "_expression"
+                                                  },
+                                                  {
+                                                    "type": "STRING",
+                                                    "value": ")"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "PREC_RIGHT",
+                                          "value": 63,
+                                          "content": {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "REPEAT1",
+                                                "content": {
+                                                  "type": "SEQ",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "keywords_in_hash_key"
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "fat_comma"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              {
+                                                "type": "CHOICE",
+                                                "members": [
+                                                  {
+                                                    "type": "CHOICE",
+                                                    "members": [
+                                                      {
+                                                        "type": "SYMBOL",
+                                                        "name": "_expression"
+                                                      },
+                                                      {
+                                                        "type": "PREC_LEFT",
+                                                        "value": 100,
+                                                        "content": {
+                                                          "type": "SEQ",
+                                                          "members": [
+                                                            {
+                                                              "type": "STRING",
+                                                              "value": "("
+                                                            },
+                                                            {
+                                                              "type": "SYMBOL",
+                                                              "name": "_expression"
+                                                            },
+                                                            {
+                                                              "type": "STRING",
+                                                              "value": ")"
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "type": "BLANK"
+                                                  }
+                                                ]
                                               }
                                             ]
                                           }
@@ -8219,26 +9329,94 @@
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "SYMBOL",
-                          "name": "_expression"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_expression"
+                            },
+                            {
+                              "type": "PREC_LEFT",
+                              "value": 100,
+                              "content": {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "STRING",
+                                    "value": "("
+                                  },
+                                  {
+                                    "type": "SYMBOL",
+                                    "name": "_expression"
+                                  },
+                                  {
+                                    "type": "STRING",
+                                    "value": ")"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
                         },
                         {
-                          "type": "PREC_LEFT",
-                          "value": 100,
+                          "type": "PREC_RIGHT",
+                          "value": 63,
                           "content": {
                             "type": "SEQ",
                             "members": [
                               {
-                                "type": "STRING",
-                                "value": "("
+                                "type": "REPEAT1",
+                                "content": {
+                                  "type": "SEQ",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "keywords_in_hash_key"
+                                    },
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "fat_comma"
+                                    }
+                                  ]
+                                }
                               },
                               {
-                                "type": "SYMBOL",
-                                "name": "_expression"
-                              },
-                              {
-                                "type": "STRING",
-                                "value": ")"
+                                "type": "CHOICE",
+                                "members": [
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_expression"
+                                      },
+                                      {
+                                        "type": "PREC_LEFT",
+                                        "value": 100,
+                                        "content": {
+                                          "type": "SEQ",
+                                          "members": [
+                                            {
+                                              "type": "STRING",
+                                              "value": "("
+                                            },
+                                            {
+                                              "type": "SYMBOL",
+                                              "name": "_expression"
+                                            },
+                                            {
+                                              "type": "STRING",
+                                              "value": ")"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "BLANK"
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -8267,26 +9445,94 @@
                                     "type": "CHOICE",
                                     "members": [
                                       {
-                                        "type": "SYMBOL",
-                                        "name": "_expression"
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_expression"
+                                          },
+                                          {
+                                            "type": "PREC_LEFT",
+                                            "value": 100,
+                                            "content": {
+                                              "type": "SEQ",
+                                              "members": [
+                                                {
+                                                  "type": "STRING",
+                                                  "value": "("
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "_expression"
+                                                },
+                                                {
+                                                  "type": "STRING",
+                                                  "value": ")"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
                                       },
                                       {
-                                        "type": "PREC_LEFT",
-                                        "value": 100,
+                                        "type": "PREC_RIGHT",
+                                        "value": 63,
                                         "content": {
                                           "type": "SEQ",
                                           "members": [
                                             {
-                                              "type": "STRING",
-                                              "value": "("
+                                              "type": "REPEAT1",
+                                              "content": {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "keywords_in_hash_key"
+                                                  },
+                                                  {
+                                                    "type": "SYMBOL",
+                                                    "name": "fat_comma"
+                                                  }
+                                                ]
+                                              }
                                             },
                                             {
-                                              "type": "SYMBOL",
-                                              "name": "_expression"
-                                            },
-                                            {
-                                              "type": "STRING",
-                                              "value": ")"
+                                              "type": "CHOICE",
+                                              "members": [
+                                                {
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_expression"
+                                                    },
+                                                    {
+                                                      "type": "PREC_LEFT",
+                                                      "value": 100,
+                                                      "content": {
+                                                        "type": "SEQ",
+                                                        "members": [
+                                                          {
+                                                            "type": "STRING",
+                                                            "value": "("
+                                                          },
+                                                          {
+                                                            "type": "SYMBOL",
+                                                            "name": "_expression"
+                                                          },
+                                                          {
+                                                            "type": "STRING",
+                                                            "value": ")"
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "BLANK"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
@@ -8372,26 +9618,94 @@
                           "type": "CHOICE",
                           "members": [
                             {
-                              "type": "SYMBOL",
-                              "name": "_expression"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_expression"
+                                },
+                                {
+                                  "type": "PREC_LEFT",
+                                  "value": 100,
+                                  "content": {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "STRING",
+                                        "value": "("
+                                      },
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_expression"
+                                      },
+                                      {
+                                        "type": "STRING",
+                                        "value": ")"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
                             },
                             {
-                              "type": "PREC_LEFT",
-                              "value": 100,
+                              "type": "PREC_RIGHT",
+                              "value": 63,
                               "content": {
                                 "type": "SEQ",
                                 "members": [
                                   {
-                                    "type": "STRING",
-                                    "value": "("
+                                    "type": "REPEAT1",
+                                    "content": {
+                                      "type": "SEQ",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "keywords_in_hash_key"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "fat_comma"
+                                        }
+                                      ]
+                                    }
                                   },
                                   {
-                                    "type": "SYMBOL",
-                                    "name": "_expression"
-                                  },
-                                  {
-                                    "type": "STRING",
-                                    "value": ")"
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "CHOICE",
+                                        "members": [
+                                          {
+                                            "type": "SYMBOL",
+                                            "name": "_expression"
+                                          },
+                                          {
+                                            "type": "PREC_LEFT",
+                                            "value": 100,
+                                            "content": {
+                                              "type": "SEQ",
+                                              "members": [
+                                                {
+                                                  "type": "STRING",
+                                                  "value": "("
+                                                },
+                                                {
+                                                  "type": "SYMBOL",
+                                                  "name": "_expression"
+                                                },
+                                                {
+                                                  "type": "STRING",
+                                                  "value": ")"
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
                                   }
                                 ]
                               }
@@ -8420,26 +9734,94 @@
                                         "type": "CHOICE",
                                         "members": [
                                           {
-                                            "type": "SYMBOL",
-                                            "name": "_expression"
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_expression"
+                                              },
+                                              {
+                                                "type": "PREC_LEFT",
+                                                "value": 100,
+                                                "content": {
+                                                  "type": "SEQ",
+                                                  "members": [
+                                                    {
+                                                      "type": "STRING",
+                                                      "value": "("
+                                                    },
+                                                    {
+                                                      "type": "SYMBOL",
+                                                      "name": "_expression"
+                                                    },
+                                                    {
+                                                      "type": "STRING",
+                                                      "value": ")"
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            ]
                                           },
                                           {
-                                            "type": "PREC_LEFT",
-                                            "value": 100,
+                                            "type": "PREC_RIGHT",
+                                            "value": 63,
                                             "content": {
                                               "type": "SEQ",
                                               "members": [
                                                 {
-                                                  "type": "STRING",
-                                                  "value": "("
+                                                  "type": "REPEAT1",
+                                                  "content": {
+                                                    "type": "SEQ",
+                                                    "members": [
+                                                      {
+                                                        "type": "SYMBOL",
+                                                        "name": "keywords_in_hash_key"
+                                                      },
+                                                      {
+                                                        "type": "SYMBOL",
+                                                        "name": "fat_comma"
+                                                      }
+                                                    ]
+                                                  }
                                                 },
                                                 {
-                                                  "type": "SYMBOL",
-                                                  "name": "_expression"
-                                                },
-                                                {
-                                                  "type": "STRING",
-                                                  "value": ")"
+                                                  "type": "CHOICE",
+                                                  "members": [
+                                                    {
+                                                      "type": "CHOICE",
+                                                      "members": [
+                                                        {
+                                                          "type": "SYMBOL",
+                                                          "name": "_expression"
+                                                        },
+                                                        {
+                                                          "type": "PREC_LEFT",
+                                                          "value": 100,
+                                                          "content": {
+                                                            "type": "SEQ",
+                                                            "members": [
+                                                              {
+                                                                "type": "STRING",
+                                                                "value": "("
+                                                              },
+                                                              {
+                                                                "type": "SYMBOL",
+                                                                "name": "_expression"
+                                                              },
+                                                              {
+                                                                "type": "STRING",
+                                                                "value": ")"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "BLANK"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             }
@@ -8512,7 +9894,7 @@
     },
     "to_reference": {
       "type": "PREC_RIGHT",
-      "value": 78,
+      "value": 79,
       "content": {
         "type": "SEQ",
         "members": [
@@ -9104,7 +10486,7 @@
     },
     "keywords_in_hash_key": {
       "type": "PREC_LEFT",
-      "value": 1,
+      "value": 100,
       "content": {
         "type": "CHOICE",
         "members": [
@@ -9119,6 +10501,10 @@
           {
             "type": "STRING",
             "value": "for"
+          },
+          {
+            "type": "STRING",
+            "value": "require"
           }
         ]
       }
@@ -9233,6 +10619,13 @@
     ],
     [
       "package_name"
+    ],
+    [
+      "_package_name_tail"
+    ],
+    [
+      "package_name",
+      "call_expression_with_bareword"
     ],
     [
       "hash_ref"
