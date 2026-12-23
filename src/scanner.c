@@ -1,7 +1,5 @@
 #include <tree_sitter/parser.h>
 
-#include <assert.h>
-// #include <printf.h>  // for debugging
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -694,11 +692,6 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
       (valid_symbols[HEREDOC_CONTENT] || valid_symbols[IMAGINARY_HEREDOC_START])
       && scanner->pending_size != 0
   ) {
-    // another exit condition
-    if (!lexer->lookahead && !scanner->in_heredoc_body) {
-      return false;
-    }
-
     if (lexer->lookahead == '\n' && !scanner->in_heredoc_body) {
       scanner->in_heredoc_body = true;
 
@@ -791,17 +784,40 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
   return false;
 }
 
-static unsigned serialize(Scanner *scanner, char *buffer) {
-  uint32_t size = 0;
+static unsigned serialize(const Scanner *scanner, char *buffer) {
+  if (!scanner->start_delimiter_char && !scanner->pending_size &&
+      !scanner->is_separator_delimiter_parsed) return 0;
 
-  return size;
+  memcpy(buffer, &scanner->start_delimiter_char, sizeof(int32_t));
+  buffer[4] = scanner->is_separator_delimiter_parsed | (scanner->in_heredoc_body << 1);
+  memcpy(buffer + SNAPSHOT_HEADER, scanner->pending, scanner->pending_size);
+  return SNAPSHOT_HEADER + scanner->pending_size;
 }
 
 static void deserialize(Scanner *scanner, const char *buffer, unsigned length) {
-  // printf("sdf %d \n", length);
-  // if (length == 0) {
-  //   reset(scanner);
-  // }
+  scanner->pending_size = 0;
+  scanner->in_heredoc_body = false;
+  scanner->is_separator_delimiter_parsed = false;
+  scanner->start_delimiter_char = 0;
+  set_end_delimiter(scanner, 0);
+  if (length < SNAPSHOT_HEADER || length > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) return;
+
+  const uint8_t *records = (const uint8_t *)buffer + SNAPSHOT_HEADER;
+  unsigned size = length - SNAPSHOT_HEADER;
+  for (unsigned pos = 0; pos < size;) {
+    if (size - pos < HEREDOC_HEADER) return;
+    unsigned n = record_size(records + pos);
+    if (n <= HEREDOC_HEADER || n > size - pos) return;
+    pos += n;
+  }
+
+  memcpy(&scanner->start_delimiter_char, buffer, sizeof(int32_t));
+  // The closing delimiter and whether it is paired follow from the opener.
+  set_end_delimiter(scanner, scanner->start_delimiter_char);
+  scanner->is_separator_delimiter_parsed = buffer[4] & 1;
+  scanner->in_heredoc_body = size && (buffer[4] & 2);
+  memcpy(scanner->pending, records, size);
+  scanner->pending_size = size;
 }
 
 void *tree_sitter_perl_external_scanner_create() {
@@ -820,7 +836,7 @@ void tree_sitter_perl_external_scanner_deserialize(
     const char *buffer,
     unsigned length) {
   Scanner *scanner = (Scanner *)payload;
-  deserialize(scanner, buffer, length);  // TODO: need to deserialize heredoc
+  deserialize(scanner, buffer, length);
 }
 
 bool tree_sitter_perl_external_scanner_scan(
