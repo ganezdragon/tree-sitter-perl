@@ -141,9 +141,17 @@ static bool scan_nested_delimiters(Scanner *scanner, TSLexer *lexer, enum TokenT
   return false;
 }
 
+static void clear_delimiter(Scanner *scanner) {
+  scanner->start_delimiter_char = 0;
+  scanner->end_delimiter_char = 0;
+  scanner->is_separator_delimiter_parsed = false;
+  scanner->is_delimiter_enclosing = false;
+}
+
 static bool parse_delimited_and_interpolated_content(Scanner *scanner, TSLexer *lexer, enum TokenType token_type, enum TokenType ending_delimiter, bool can_escape, bool can_interpolate) {
   if (lexer->lookahead == get_end_delimiter(scanner)) {
     lexer->result_symbol = ending_delimiter;
+    clear_delimiter(scanner);
     advance(lexer);
     lexer->mark_end(lexer);
     return true;
@@ -199,6 +207,7 @@ static void set_end_delimiter(Scanner *scanner, int32_t start_delimiter) {
 static bool process_separator_delimiter(Scanner *scanner, TSLexer *lexer, enum TokenType separator_token, enum TokenType end_token) {
   if (scanner->is_separator_delimiter_parsed) {
     lexer->result_symbol = end_token;
+    clear_delimiter(scanner);
     advance(lexer);
     lexer->mark_end(lexer);
     return true;
@@ -562,6 +571,7 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
 
     if (lexer->lookahead == get_end_delimiter(scanner)) {
       lexer->result_symbol = END_DELIMITER_QW;
+      clear_delimiter(scanner);
       advance(lexer);
       lexer->mark_end(lexer);
       return true;
@@ -797,9 +807,7 @@ static unsigned serialize(const Scanner *scanner, char *buffer) {
 static void deserialize(Scanner *scanner, const char *buffer, unsigned length) {
   scanner->pending_size = 0;
   scanner->in_heredoc_body = false;
-  scanner->is_separator_delimiter_parsed = false;
-  scanner->start_delimiter_char = 0;
-  set_end_delimiter(scanner, 0);
+  clear_delimiter(scanner);
   if (length < SNAPSHOT_HEADER || length > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) return;
 
   const uint8_t *records = (const uint8_t *)buffer + SNAPSHOT_HEADER;

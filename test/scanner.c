@@ -35,6 +35,7 @@ int main(void) {
   length = serialize(&scanner, state);
   deserialize(&restored, state, length);
   assert(token(&restored, SEARCH_REPLACE_CONTENT, "/") == END_DELIMITER_SEARCH_REPLACE);
+  assert(serialize(&restored, state) == 0);
 
   assert(token(&scanner, HEREDOC_START_IDENTIFIER, "~'A'") == HEREDOC_START_IDENTIFIER);
   assert(token(&scanner, HEREDOC_START_IDENTIFIER, "~ ") == -1);

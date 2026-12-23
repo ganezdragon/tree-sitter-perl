@@ -51,6 +51,34 @@ B
   (integer))
 
 =================================================
+plain terminator after an indented here-doc must start at column zero
+=================================================
+
+<<~A;
+ A
+<<\B;
+ B
+hello $x
+B
+<<"C";
+hello $x
+C
+1;
+
+---
+
+(source_file
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement
+    (interpolation (scalar_variable))
+    (heredoc_end_identifier))
+  (integer))
+
+=================================================
 simple here-doc
 =================================================
 
