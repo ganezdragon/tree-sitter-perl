@@ -11,6 +11,17 @@ on:
     types: [ opened, synchronize, reopened, edited, ready_for_review ]
 
 jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test scanner state and capacity
+        run: |
+          cc -std=c11 -Isrc test/scanner.c -o "$RUNNER_TEMP/test-scanner"
+          "$RUNNER_TEMP/test-scanner"
+      - name: Test incremental parsing
+        run: cargo test --test incremental
+
   build:
 
     runs-on: ubuntu-latest
