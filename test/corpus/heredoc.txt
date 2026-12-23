@@ -1,4 +1,101 @@
 =================================================
+plain then indented here-doc preserves following code
+=================================================
+
+<<A;
+A
+<<~B;
+ B
+# comment
+1;
+
+---
+
+(source_file
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (comments)
+  (integer))
+
+=================================================
+queued here-docs keep independent indentation and interpolation
+=================================================
+
+print(<<~'A', <<B, <<~C);
+  $literal
+  A
+ B
+hello $name
+B
+  C
+1;
+
+---
+
+(source_file
+  (call_expression_with_args_with_brackets
+    (call_expression_with_bareword (identifier))
+    (array
+      (heredoc_initializer (heredoc_start_identifier))
+      (normal_comma)
+      (heredoc_initializer (heredoc_start_identifier))
+      (normal_comma)
+      (heredoc_initializer (heredoc_start_identifier))))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (heredoc_body_statement
+    (interpolation (scalar_variable))
+    (heredoc_end_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (integer))
+
+=================================================
+plain terminator after an indented here-doc must start at column zero
+=================================================
+
+<<~A;
+ A
+<<\B;
+ B
+hello $x
+B
+<<"C";
+hello $x
+C
+1;
+
+---
+
+(source_file
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement
+    (interpolation (scalar_variable))
+    (heredoc_end_identifier))
+  (integer))
+
+=================================================
+literal dollar and backslash before the name do not end a quoted here-doc
+=================================================
+
+<<'A';
+cost $A here
+x \A y
+A
+1;
+
+---
+
+(source_file
+  (heredoc_initializer (heredoc_start_identifier))
+  (heredoc_body_statement (heredoc_end_identifier))
+  (integer))
+
+=================================================
 simple here-doc
 =================================================
 

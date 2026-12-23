@@ -1,49 +1,9 @@
 #include <tree_sitter/parser.h>
 
-#include <assert.h>
-// #include <printf.h>  // for debugging
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <wctype.h>
-
-// Define the maximum string length
-#define MAX_STRING_LENGTH 1000
-
-// #define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-// #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-// // String related macros
-// #define STRING_RESIZE(vec, _cap)                                         \
-//   void *tmp = realloc((vec).data, ((_cap) + 1) * sizeof((vec).data[0])); \
-//   assert(tmp != NULL);                                                   \
-//   (vec).data = tmp;                                                      \
-//   memset((vec).data + (vec).len, 0,                                      \
-//          (((_cap) + 1) - (vec).len) * sizeof((vec).data[0]));            \
-//   (vec).cap = (_cap);
-
-// #define STRING_GROW(vec, _cap)    \
-//   if ((vec).cap < (_cap)) {       \
-//     STRING_RESIZE((vec), (_cap)); \
-//   }
-
-// #define STRING_PUSH(vec, el)                      \
-//   if ((vec).cap == (vec).len) {                   \
-//     STRING_RESIZE((vec), MAX(16, (vec).len * 2)); \
-//   }                                               \
-//   (vec).data[(vec).len++] = (el);
-
-// #define STRING_FREE(vec)  \
-//   if ((vec).data != NULL) \
-//     free((vec).data);     \
-//   (vec).data = NULL;
-
-// #define STRING_CLEAR(vec)                            \
-//   {                                                  \
-//     (vec).len = 0;                                   \
-//     memset((vec).data, 0, (vec).cap * sizeof(char)); \
-//   }
 
 enum TokenType {
   SCALAR_VARIABLE_EXTERNAL,
@@ -78,303 +38,18 @@ enum TokenType {
   AUTOMATIC_SEMICOLON,
 };
 
-// typedef struct
-// {
-//   uint32_t cap;
-//   uint32_t len;
-//   char *data;
-// } String;
-
-// static String string_new() {
-//   return (String){.cap = 16, .len = 0, .data = calloc(1, sizeof(char) * 17)};
-// }
-
-// static char *my_strdup(const char *str) {
-//   // Calculate the length of the input string
-//   size_t len = strlen(str) + 1; // Include space for the null terminator
-  
-//   // Allocate memory for the duplicated string
-//   char *duplicate = (char *)calloc(len, len * sizeof(char));
-//   if (duplicate == NULL) {
-//       return NULL; // Return NULL if memory allocation failed
-//   }
-  
-//   // Copy the input string to the newly allocated memory using strncpy
-//   strncpy(duplicate, str, len); // Copy up to 'len' characters from 'str' to 'duplicate'
-//   duplicate[len - 1] = '\0'; // Ensure null-termination of the duplicated string
-  
-//   return duplicate; // Return a pointer to the duplicated string
-// }
-
-// START OF --- common implementation of queue in C
-// Enum to represent data types
-typedef enum {
-    STRING,
-    BOOLEAN
-} DataType;
-
-// Union to represent data
-typedef union {
-    char string[MAX_STRING_LENGTH];
-    bool boolean;
-} Data;
-
-// Structure to represent a queue node
-typedef struct Node {
-    Data data;
-    DataType type;
-    struct Node* next;
-} Node;
-
-// Structure to represent the queue
-typedef struct {
-    Node* front;
-    Node* rear;
-} Queue;
-
-// Function to create a new queue node
-static Node* create_node(Data data, DataType type) {
-    Node* node = (Node*) malloc(sizeof(Node));
-    node->data = data;
-    node->type = type;
-    node->next = NULL;
-    return node;
-}
-
-// Function to create a new queue
-static Queue* create_queue() {
-    Queue* queue = (Queue*) malloc(sizeof(Queue));
-    queue->front = NULL;
-    queue->rear = NULL;
-    return queue;
-}
-
-// Function to check if the queue is empty
-static int is_empty(Queue* queue) {
-    return queue->front == NULL;
-}
-
-// Function to add data to the end of the queue
-static void enqueue(Queue* queue, Data data, DataType type) {
-    Node* node = create_node(data, type);
-    if (is_empty(queue)) {
-        queue->front = node;
-        queue->rear = node;
-    } else {
-        queue->rear->next = node;
-        queue->rear = node;
-    }
-}
-
-// Function to remove data from the front of the queue
-static Data dequeue(Queue* queue) {
-    if (is_empty(queue)) {
-        Data empty_data;
-        return empty_data;
-    }
-    Data data = queue->front->data;
-    Node* temp = queue->front;
-    queue->front = queue->front->next;
-    if (queue->front == NULL) {
-        queue->rear = NULL;
-    }
-    free(temp);
-    return data;
-}
-
-// Function to return the data at the front of the queue without removing it
-static Data peek(Queue* queue) {
-    if (is_empty(queue)) {
-        Data empty_data;
-        return empty_data;
-    }
-    return queue->front->data;
-}
-
-// END OF --- common implementation of queue in C
-
-// void string_push(char source[], ) {}
-
-
-// START OF --- a array implementation of STRING queue in C
-// typedef struct
-// {
-//   int front, rear, size;
-//   int capacity;
-//   char **data;
-// } StringQueue;
-
-// // function to create a queue
-// // of given capacity.
-// // It initializes size of queue as 0
-// static StringQueue *createStringQueue() {
-//   StringQueue *queue = calloc(1, sizeof(StringQueue));
-
-//   queue->capacity = 1;
-//   queue->front = queue->size = 0;
-
-//   queue->rear = queue->capacity - 1;
-//   queue->data = (char **)calloc(1, queue->capacity * sizeof(char));
-//   return queue;
-// }
-
-// // StringQueue is full when size becomes
-// // equal to the capacity
-// static int isStringQueueFull(StringQueue *queue) {
-//   return (queue->size == queue->capacity);
-// }
-
-// // StringQueue is empty when size is 0
-// static int isStringQueueEmpty(StringQueue *queue) {
-//   return (queue->size == 0);
-// }
-
-// // Function to add an item to the queue.
-// // It changes rear and size
-// static void enqueueStringQueue(StringQueue *queue, String *item) {
-//   if (isStringQueueFull(queue))
-//     queue->capacity = queue->capacity + 1;;
-//   queue->rear = (queue->rear + 1) % queue->capacity;
-//   queue->data[queue->rear] = my_strdup(item->data);
-//   queue->size = queue->size + 1;
-// }
-
-// // Function to remove an item from queue.
-// // It changes front and size
-// static char *dequeueStringQueue(StringQueue *queue) {
-//   if (isStringQueueEmpty(queue))
-//     return NULL;
-//   char *item = queue->data[queue->front];
-//   queue->front = (queue->front + 1) % queue->capacity;
-//   queue->size = queue->size - 1;
-//   queue->capacity = queue->capacity - 1;
-//   return item;
-// }
-
-// // Function to get front of queue
-// static char *front(StringQueue *queue) {
-//   // if (isQueueEmpty(queue))
-//   //   return CHAR_MIN;
-//   // return queue->data[queue->front];
-//   if (queue->data[queue->front]) {
-//     return queue->data[queue->front];
-//   }
-//   return NULL;
-// }
-
-// void deleteStringQueue(StringQueue *queue) {
-//   if (queue != NULL) {
-//     // Free the dynamically allocated data array
-//     free(queue->data);
-//     // Free the BoolQueue structure itself
-//     free(queue);
-//   }
-// }
-
-// // END OF --- a array implementation of STRING queue in C
-
-// // START OF --- a array implementation of Boolean queue in C
-// typedef struct
-// {
-//   int front, rear, size;
-//   int capacity;
-//   bool *data;
-// } BoolQueue;
-
-// // function to create a queue
-// // of given capacity.
-// // It initializes size of queue as 0
-// static BoolQueue *createBoolQueue() {
-//   BoolQueue *queue = calloc(1, sizeof(BoolQueue));
-
-//   queue->capacity = 1;
-//   queue->front = queue->size = 0;
-
-//   // This is important, see the enqueue
-//   queue->rear = queue->capacity - 1;
-//   queue->data = (bool *)calloc(1, queue->capacity * sizeof(bool));
-//   return queue;
-// }
-
-// // BoolQueue is full when size becomes
-// // equal to the capacity
-// static int isBoolQueueFull(BoolQueue *queue) {
-//   return (queue->size == queue->capacity);
-// }
-
-// // BoolQueue is empty when size is 0
-// static int isBoolQueueEmpty(BoolQueue *queue) {
-//   return (queue->size == 0);
-// }
-
-// // Function to add an item to the queue.
-// // It changes rear and size
-// static void enqueueBoolQueue(BoolQueue *queue, bool item) {
-//   if (isBoolQueueFull(queue))
-//     queue->capacity = queue->capacity + 1;;
-//   queue->rear = (queue->rear + 1) % queue->capacity;
-//   queue->data[queue->rear] = item;
-//   queue->size = queue->size + 1;
-// }
-
-// // Function to remove an item from queue.
-// // It changes front and size
-// static bool dequeueBoolQueue(BoolQueue *queue) {
-//   if (isBoolQueueEmpty(queue))
-//     return false;
-//   bool item = queue->data[queue->front];
-//   queue->front = (queue->front + 1) % queue->capacity;
-//   queue->size = queue->size - 1;
-//   return item;
-// }
-
-// // Function to get front of queue
-// static bool frontBoolQueue(BoolQueue *queue) {
-//   // if (isBoolQueueEmpty(queue))
-//   //   return CHAR_MIN;
-//   if (queue->data[queue->front]) {
-//     return queue->data[queue->front];
-//   }
-//   return NULL;
-// }
-
-// void deleteBoolQueue(BoolQueue *queue) {
-//   if (queue != NULL) {
-//     // Free the dynamically allocated data array
-//     free(queue->data);
-//     // Free the BoolQueue structure itself
-//     free(queue);
-//   }
-// }
-
-// // END OF --- a array implementation of Boolean queue in C
+// Reserve five snapshot bytes for the opening delimiter and scanner flags.
+// Each pending heredoc is one record: two length bytes, flags, then the name.
+enum { SNAPSHOT_HEADER = 5, HEREDOC_HEADER = 3, INTERPOLATE = 1, INDENT = 2 };
 
 typedef struct {
-  bool started_heredoc;
-  bool started_heredoc_body;
-  Queue *heredoc_identifier_queue;
-  Queue *heredoc_allows_interpolation;
-  Queue *heredoc_allows_indent;
-} Heredoc;
-
-static Heredoc heredoc_new() {
-  Heredoc heredoc = {
-      .started_heredoc = false,
-      .started_heredoc_body = false,
-      .heredoc_identifier_queue = create_queue(),
-      .heredoc_allows_interpolation = create_queue(),
-      .heredoc_allows_indent = create_queue(),
-  };
-  return heredoc;
-}
-
-typedef struct
-{
   int32_t start_delimiter_char;
   int32_t end_delimiter_char;
   bool is_separator_delimiter_parsed;
-  bool is_delimiter_enclosing;  // is the delimiter {}, <> and same character not //, !!
-  Heredoc heredoc;
+  bool is_delimiter_enclosing;
+  bool in_heredoc_body;
+  unsigned pending_size;
+  uint8_t pending[TREE_SITTER_SERIALIZATION_BUFFER_SIZE - SNAPSHOT_HEADER];
 } Scanner;
 
 static void advance(TSLexer *lexer) {
@@ -466,9 +141,17 @@ static bool scan_nested_delimiters(Scanner *scanner, TSLexer *lexer, enum TokenT
   return false;
 }
 
+static void clear_delimiter(Scanner *scanner) {
+  scanner->start_delimiter_char = 0;
+  scanner->end_delimiter_char = 0;
+  scanner->is_separator_delimiter_parsed = false;
+  scanner->is_delimiter_enclosing = false;
+}
+
 static bool parse_delimited_and_interpolated_content(Scanner *scanner, TSLexer *lexer, enum TokenType token_type, enum TokenType ending_delimiter, bool can_escape, bool can_interpolate) {
   if (lexer->lookahead == get_end_delimiter(scanner)) {
     lexer->result_symbol = ending_delimiter;
+    clear_delimiter(scanner);
     advance(lexer);
     lexer->mark_end(lexer);
     return true;
@@ -524,6 +207,7 @@ static void set_end_delimiter(Scanner *scanner, int32_t start_delimiter) {
 static bool process_separator_delimiter(Scanner *scanner, TSLexer *lexer, enum TokenType separator_token, enum TokenType end_token) {
   if (scanner->is_separator_delimiter_parsed) {
     lexer->result_symbol = end_token;
+    clear_delimiter(scanner);
     advance(lexer);
     lexer->mark_end(lexer);
     return true;
@@ -575,30 +259,27 @@ static bool parse_start_delimiter(Scanner *scanner, TSLexer *lexer, enum TokenTy
   return true;
 }
 
-/**
- * Consume a "word" in POSIX parlance, and returns it unquoted.
- *
- * This is an approximate implementation that doesn't deal with any
- * POSIX-mandated substitution, and assumes the default value for
- * IFS.
- */
+// A variable-length encoding keeps ASCII names compact without discarding
+// the high bytes of non-ASCII identifiers.
+static unsigned encode_char(uint32_t c, uint8_t bytes[5]) {
+  unsigned n = 0;
+  while (c >= 128) {
+    bytes[n++] = (c & 127) | 128;
+    c >>= 7;
+  }
+  bytes[n++] = c;
+  return n;
+}
+
 static bool advance_word(Scanner *scanner, TSLexer *lexer) {
-  bool empty = true;
+  unsigned available = sizeof(scanner->pending) - scanner->pending_size;
+  if (available <= HEREDOC_HEADER) return false;
+  uint8_t *record = scanner->pending + scanner->pending_size;
+  unsigned size = HEREDOC_HEADER;
   bool has_space_before = false;
   bool allows_interpolation = true;
-  char unquoted_word[1000] = "";
-
-  // <<~EOF
-  if (lexer->lookahead == '~') {
-    Data true_data;
-    true_data.boolean = true;
-    enqueue(scanner->heredoc.heredoc_allows_indent, true_data, BOOLEAN);
-    advance(lexer);
-  } else {
-    Data false_data;
-    false_data.boolean = false;
-    enqueue(scanner->heredoc.heredoc_allows_indent, false_data, BOOLEAN);
-  }
+  bool allows_indent = lexer->lookahead == '~';
+  if (allows_indent) advance(lexer);
 
   // <<\EOF, <<~\EOF
   if (lexer->lookahead == '\\') {
@@ -631,75 +312,54 @@ static bool advance_word(Scanner *scanner, TSLexer *lexer) {
     && is_identifier(lexer)
     && !(quote ? lexer->lookahead == quote : iswspace(lexer->lookahead))
   ) {
-    // TODO: check this below condition
-    if (lexer->lookahead == '\\') {
-      advance(lexer);
-      if (!lexer->lookahead)
-        return false;
-    }
-    empty = false;
-
-    // should convert to string?
-    strncat(unquoted_word, (char*) &lexer->lookahead, 1);
+    uint8_t bytes[5];
+    unsigned n = encode_char(lexer->lookahead, bytes);
+    if (n > available - size) return false;
+    memcpy(record + size, bytes, n);
+    size += n;
     advance(lexer);
   }
 
-  if (quote && lexer->lookahead == quote) {
+  if (size == HEREDOC_HEADER) return false;
+  if (quote) {
+    if (lexer->lookahead != quote) return false;
     advance(lexer);
   }
 
-  if (!empty) {
-    Data identifier_string_data;
-    strncpy(identifier_string_data.string, unquoted_word, 1000);
-    enqueue(scanner->heredoc.heredoc_identifier_queue, identifier_string_data, STRING);
+  // Publish only complete records that fit in a scanner snapshot.
+  record[0] = size & 255;
+  record[1] = size >> 8;
+  record[2] = (allows_indent ? INDENT : 0) | (allows_interpolation ? INTERPOLATE : 0);
+  scanner->pending_size += size;
+  return true;
+}
 
-    Data allows_interpolation_data;
-    allows_interpolation_data.boolean = allows_interpolation;
-    enqueue(scanner->heredoc.heredoc_allows_interpolation, allows_interpolation_data, BOOLEAN);
-
-    scanner->heredoc.started_heredoc = true;
-  }
-
-  // STRING_FREE(unquoted_word);
-
-  return !empty;
+static unsigned record_size(const uint8_t *record) {
+  return record[0] | (record[1] << 8);
 }
 
 static bool exit_if_heredoc_end_delimiter(Scanner *scanner, TSLexer *lexer) {
-  char word[1000] = "";
-  lexer->result_symbol = HEREDOC_END_IDENTIFIER;
-  while (!iswspace(lexer->lookahead)) {
-    // printf("string here - %c", lexer->lookahead);
-    // STRING_PUSH(word, lexer->lookahead);
-    strncat(word, (char*) &lexer->lookahead, 1);
-    advance(lexer);
-
-    if (!lexer->lookahead) {
-      break;
+  unsigned size = record_size(scanner->pending);
+  unsigned offset = HEREDOC_HEADER;
+  lexer->result_symbol = HEREDOC_CONTENT;
+  while (lexer->lookahead && !iswspace(lexer->lookahead)) {
+    uint8_t bytes[5];
+    unsigned n = encode_char(lexer->lookahead, bytes);
+    if (n > size - offset || memcmp(scanner->pending + offset, bytes, n)) {
+      advance(lexer);
+      return true;
     }
+    offset += n;
+    advance(lexer);
   }
-
-  // printf ("found word inside exit %s \n", word.data);
-  // printf ("front of identifier queue %s \n", front(scanner->heredoc.heredoc_identifier_queue));
-
-  // if (word == front(scanner->heredoc.heredoc_identifier_queue).data)
-  if (! strcmp(word, peek(scanner->heredoc.heredoc_identifier_queue).string)) {
+  if (offset == size) {
     lexer->result_symbol = HEREDOC_END_IDENTIFIER;
     lexer->mark_end(lexer);
-
-    // unset stuffs
-    scanner->heredoc.started_heredoc = false;
-    scanner->heredoc.started_heredoc_body = false;
-    dequeue(scanner->heredoc.heredoc_identifier_queue);
-    dequeue(scanner->heredoc.heredoc_allows_interpolation);
-    return true;
+    scanner->in_heredoc_body = false;
+    scanner->pending_size -= size;
+    memmove(scanner->pending, scanner->pending + size, scanner->pending_size);
   }
-  else {
-    lexer->result_symbol = HEREDOC_CONTENT;
-    return true;
-  }
-
-  // STRING_FREE(word);
+  return true;
 }
 
 static bool isSpecialVariableIdentifier(TSLexer *lexer) {
@@ -911,6 +571,7 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
 
     if (lexer->lookahead == get_end_delimiter(scanner)) {
       lexer->result_symbol = END_DELIMITER_QW;
+      clear_delimiter(scanner);
       advance(lexer);
       lexer->mark_end(lexer);
       return true;
@@ -1034,71 +695,41 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
   if (valid_symbols[HEREDOC_START_IDENTIFIER]) {
     lexer->result_symbol = HEREDOC_START_IDENTIFIER;
 
-    // printf("before...\n");
-    bool found_delimiter = advance_word(scanner, lexer);
-    // printf("found delimieter %d \n", found_delimiter);
-    // printf("found identifier %d \n", scanner->heredoc.heredoc_identifier_queue->size);
-    return found_delimiter;
+    return advance_word(scanner, lexer);
   }
 
   if (
       (valid_symbols[HEREDOC_CONTENT] || valid_symbols[IMAGINARY_HEREDOC_START])
-      && !is_empty(scanner->heredoc.heredoc_identifier_queue)
+      && scanner->pending_size != 0
   ) {
-    // another exit condition
-    if (!lexer->lookahead && !scanner->heredoc.started_heredoc_body) {
-      return false;
-    }
-
-    if (lexer->lookahead == '\n' && !scanner->heredoc.started_heredoc_body) {
-      scanner->heredoc.started_heredoc_body = true;
+    if (lexer->lookahead == '\n' && !scanner->in_heredoc_body) {
+      scanner->in_heredoc_body = true;
 
       lexer->result_symbol = IMAGINARY_HEREDOC_START;
       lexer->mark_end(lexer);
       return true;
     }
-    // printf("started heredoc body %d \n", scanner->heredoc.started_heredoc_body);
-    if (scanner->heredoc.started_heredoc_body) {
-      switch (lexer->lookahead) {
-        case '\\': {
-          if (peek(scanner->heredoc.heredoc_allows_interpolation).boolean) {
-            return handle_escape_sequence(lexer, HEREDOC_CONTENT);
-          }
-        }
+    if (!scanner->in_heredoc_body || !lexer->lookahead) return false;
 
-        case '$': {
-          if (peek(scanner->heredoc.heredoc_allows_interpolation).boolean) {
-            return false;
-          }
-        }
-
-        case '\n': {
-          skip(lexer);
-          lexer->mark_end(lexer);
-          // TODO: validate all possible intended heredocs properly
-          if (peek(scanner->heredoc.heredoc_allows_indent).boolean) {
-            while (iswspace(lexer->lookahead)) {
-              advance(lexer);
-            }
-          }
-          return exit_if_heredoc_end_delimiter(scanner, lexer);
-        }
-
-        default: {
-          // exit condition
-          if (!lexer->lookahead) {
-            scanner->heredoc.started_heredoc_body = false;
-            lexer->mark_end(lexer);
-            return false;
-          }
-          lexer->result_symbol = HEREDOC_CONTENT;
-          advance(lexer);
-          return true;
-        }
-      }
-    } else {
-      return false;
+    uint8_t flags = scanner->pending[2];
+    if (flags & INTERPOLATE) {
+      if (lexer->lookahead == '$') return false;
+      if (lexer->lookahead == '\\') return handle_escape_sequence(lexer, HEREDOC_CONTENT);
     }
+    if (lexer->lookahead == '\n') {
+      skip(lexer);
+      lexer->mark_end(lexer);
+      if (flags & INDENT) run_with_spaces(lexer);
+      return exit_if_heredoc_end_delimiter(scanner, lexer);
+    }
+    lexer->result_symbol = HEREDOC_CONTENT;
+    // Every external token carries a snapshot of all pending names. Keep
+    // ordinary body text together until the next possible token boundary.
+    do {
+      advance(lexer);
+    } while (lexer->lookahead && lexer->lookahead != '\n' &&
+             (!(flags & INTERPOLATE) || (lexer->lookahead != '$' && lexer->lookahead != '\\')));
+    return true;
   }
 
   if (valid_symbols[POD_CONTENT]) {
@@ -1168,35 +799,42 @@ static inline bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
   return false;
 }
 
-static unsigned serialize(Scanner *scanner, char *buffer) {
-  uint32_t size = 0;
+static unsigned serialize(const Scanner *scanner, char *buffer) {
+  if (!scanner->start_delimiter_char && !scanner->pending_size &&
+      !scanner->is_separator_delimiter_parsed) return 0;
 
-  return size;
-}
-
-// static inline void reset_heredoc(StringQueue *queue) {
-//   queue->data = NULL;
-// }
-
-static void reset (Scanner *scanner) {
-  scanner->heredoc.started_heredoc = false;
-  scanner->heredoc.started_heredoc_body = false;
-  // for (int i = 0; i < scanner->heredoc.heredoc_identifier_queue->size; i++) {
-    // reset_heredoc(&scanner->heredoc.heredoc_identifier_queue[i]);
-  // }
+  memcpy(buffer, &scanner->start_delimiter_char, sizeof(int32_t));
+  buffer[4] = scanner->is_separator_delimiter_parsed | (scanner->in_heredoc_body << 1);
+  memcpy(buffer + SNAPSHOT_HEADER, scanner->pending, scanner->pending_size);
+  return SNAPSHOT_HEADER + scanner->pending_size;
 }
 
 static void deserialize(Scanner *scanner, const char *buffer, unsigned length) {
-  // printf("sdf %d \n", length);
-  // if (length == 0) {
-  //   reset(scanner);
-  // }
+  scanner->pending_size = 0;
+  scanner->in_heredoc_body = false;
+  clear_delimiter(scanner);
+  if (length < SNAPSHOT_HEADER || length > TREE_SITTER_SERIALIZATION_BUFFER_SIZE) return;
+
+  const uint8_t *records = (const uint8_t *)buffer + SNAPSHOT_HEADER;
+  unsigned size = length - SNAPSHOT_HEADER;
+  for (unsigned pos = 0; pos < size;) {
+    if (size - pos < HEREDOC_HEADER) return;
+    unsigned n = record_size(records + pos);
+    if (n <= HEREDOC_HEADER || n > size - pos) return;
+    pos += n;
+  }
+
+  memcpy(&scanner->start_delimiter_char, buffer, sizeof(int32_t));
+  // The closing delimiter and whether it is paired follow from the opener.
+  set_end_delimiter(scanner, scanner->start_delimiter_char);
+  scanner->is_separator_delimiter_parsed = buffer[4] & 1;
+  scanner->in_heredoc_body = size && (buffer[4] & 2);
+  memcpy(scanner->pending, records, size);
+  scanner->pending_size = size;
 }
 
 void *tree_sitter_perl_external_scanner_create() {
-  Scanner *scanner = malloc(sizeof(Scanner));
-  scanner->heredoc = heredoc_new();
-  return scanner;
+  return calloc(1, sizeof(Scanner));
 }
 
 unsigned tree_sitter_perl_external_scanner_serialize(
@@ -1211,7 +849,7 @@ void tree_sitter_perl_external_scanner_deserialize(
     const char *buffer,
     unsigned length) {
   Scanner *scanner = (Scanner *)payload;
-  deserialize(scanner, buffer, length);  // TODO: need to deserialize heredoc
+  deserialize(scanner, buffer, length);
 }
 
 bool tree_sitter_perl_external_scanner_scan(
@@ -1223,15 +861,5 @@ bool tree_sitter_perl_external_scanner_scan(
 }
 
 void tree_sitter_perl_external_scanner_destroy(void *payload) {
-  Scanner *scanner = (Scanner *)payload;
-  // deleteBoolQueue(scanner->heredoc.heredoc_allows_indent);
-  // deleteBoolQueue(scanner->heredoc.heredoc_allows_interpolation);
-  // deleteStringQueue(scanner->heredoc.heredoc_identifier_queue);
-  // for (size_t i = 0; i < scanner->heredocs.len; i++) {
-  //     Heredoc *heredoc = &scanner->heredocs.data[i];
-  //     STRING_FREE(heredoc->current_leading_word);
-  //     STRING_FREE(heredoc->delimiter);
-  // }
-  // VEC_FREE(scanner->heredocs);
-  free(scanner);
+  free(payload);
 }
