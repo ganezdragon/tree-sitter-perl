@@ -219,3 +219,110 @@ my $subs =~ tr{bar}{foo}cs;
     (variable_declaration (scope) (scalar_variable))
     (transliteration_tr_or_y (start_delimiter) (separator_delimiter) (end_delimiter) (regex_option_for_transliteration)))
     )
+
+=================================================
+qq {} - nested sibling delimiters
+=================================================
+
+qq{a {b {c} d} {e}};
+
+---
+
+(source_file
+  (string_qq_quoted (start_delimiter) (end_delimiter))
+)
+
+=================================================
+qq {} - nested delimiters around interpolation, followed by a statement
+=================================================
+
+qq{a {b} $c {d}};
+print 1;
+
+---
+
+(source_file
+  (string_qq_quoted (start_delimiter) (interpolation (scalar_variable)) (end_delimiter))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments (integer)))
+)
+
+=================================================
+qq {} - escaped delimiters beside nested delimiters, followed by a statement
+=================================================
+
+qq{a {b \} c} {d \{ e} f};
+print 1;
+
+---
+
+(source_file
+  (string_qq_quoted (start_delimiter) (end_delimiter))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments (integer)))
+)
+
+=================================================
+qq {} - unfinished nested group
+=================================================
+
+qq{outer {
+
+---
+
+(source_file
+  (ERROR (start_delimiter)))
+
+=================================================
+s {}{} substitution - nested delimiters, followed by a statement
+=================================================
+
+$x =~ s{a{b}}{c{d}}g;
+print 1;
+
+---
+
+(source_file
+  (binary_expression
+    (scalar_variable)
+    (substitution_pattern_s (start_delimiter) (separator_delimiter) (end_delimiter) (regex_option_for_substitution)))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments (integer)))
+)
+
+=================================================
+s {}{} substitution - escaped delimiters, followed by a statement
+=================================================
+
+$x =~ s{a\{b}{c\}d}g;
+print 1;
+
+---
+
+(source_file
+  (binary_expression
+    (scalar_variable)
+    (substitution_pattern_s (start_delimiter) (separator_delimiter) (end_delimiter) (regex_option_for_substitution)))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments (integer)))
+)
+
+=================================================
+tr {}{} transliteration - nested delimiters, followed by a statement
+=================================================
+
+tr{a{b}}{c{d}}cs;
+print 1;
+
+---
+
+(source_file
+  (transliteration_tr_or_y (start_delimiter) (separator_delimiter) (end_delimiter) (regex_option_for_transliteration))
+  (call_expression_with_spaced_args
+    (call_expression_with_bareword (identifier))
+    (arguments (integer)))
+)
